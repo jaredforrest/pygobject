@@ -267,7 +267,9 @@ def get_event_loop(ctx):
         # It is removed in python 3.16 and we cannot properly check if one was
         # set by the user. Also, it is fair to assume that if one is set, then
         # it will be ours.
-        loop = events.GLibEventLoopPolicy._get_event_loop()
+        legacy_policy = events.__dict__.get("GLibEventLoopPolicy")
+        loop = (legacy_policy._get_event_loop() if legacy_policy is not None
+                else events._get_registered_event_loop(ctx))
 
     if (
         isinstance(loop, events.GLibEventLoop)
